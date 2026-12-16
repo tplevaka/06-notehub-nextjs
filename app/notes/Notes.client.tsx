@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useDebouncedCallback } from "use-debounce";
 import {
-  createNote,
-  deleteNote,
-  fetchNotes,
-} from "../../components/../lib/api";
+  keepPreviousData,
+  useIsMutating,
+  useQuery,
+} from "@tanstack/react-query";
+import { useDebouncedCallback } from "use-debounce";
+import { fetchNotes } from "../../components/../lib/api";
 import SearchBox from "../../components/SearchBox/SearchBox";
 import NoteList from "../../components/NoteList/NoteList";
 import NoteForm from "../../components/NoteForm/NoteForm";
@@ -19,38 +19,37 @@ export default function NotesClient() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [isOpen, setOpen] = useState(false);
-  const cache = useQueryClient();
+  const isCreating = useIsMutating({ mutationKey: ["create-note"] }) > 0;
   const searchNotes = useDebouncedCallback((value: string) => {
     setPage(1);
     setSearch(value.trim());
   }, 350);
   const query = useQuery({
     queryKey: ["notes", page, search],
+    placeholderData: keepPreviousData,
+    refetchOnMount: false,
     queryFn: ({ signal }) => fetchNotes({ page, perPage: 12, search }, signal),
   });
-  const creation = useMutation({
-    mutationFn: createNote,
-    onSuccess: () => {
-      setSearchInput("");
-      searchNotes.cancel();
-      setSearch("");
-      setPage(1);
-      setOpen(false);
-      return cache.invalidateQueries({ queryKey: ["notes"] });
-    },
-  });
-  const deletion = useMutation({
-    mutationFn: deleteNote,
-    onSuccess: () => cache.invalidateQueries({ queryKey: ["notes"] }),
-  });
+  function onCreated() {
+    setSearchInput("");
+    searchNotes.cancel();
+    setSearch("");
+    setPage(1);
+    setOpen(false);
+  }
+
   const pageCount = query.data?.totalPages;
   useEffect(() => {
-    if (pageCount !== undefined && page > Math.max(1, pageCount))
+    if (
+      !query.isPlaceholderData &&
+      pageCount !== undefined &&
+      page > Math.max(1, pageCount)
+    )
       setPage(Math.max(1, pageCount));
-  }, [page, pageCount]);
+  }, [page, pageCount, query.isPlaceholderData]);
 
   function closeModal() {
-    if (!creation.isPending) setOpen(false);
+    if (!isCreating) setOpen(false);
   }
 
   return (
@@ -71,13 +70,7 @@ export default function NotesClient() {
             onPageChange={setPage}
           />
         )}
-        <button
-          type="button"
-          onClick={() => {
-            creation.reset();
-            setOpen(true);
-          }}
-        >
+        <button type="button" onClick={() => setOpen(true)}>
           Create note +
         </button>
       </header>
@@ -88,19 +81,14 @@ export default function NotesClient() {
           <button onClick={() => void query.refetch()}>Retry</button>
         </p>
       )}
-      {deletion.isError && <p role="alert">Unable to delete the note.</p>}
       {query.data?.notes.length ? (
-        <NoteList
-          notes={query.data.notes}
-          onDelete={(id) => deletion.mutate(id)}
-          deletingId={deletion.isPending ? deletion.variables : undefined}
-        />
+        <NoteList notes={query.data.notes} />
       ) : (
         query.isSuccess && <p>No notes found.</p>
       )}
       {isOpen && (
         <Modal onClose={closeModal}>
-          <NoteForm onCancel={closeModal} onSubmit={creation.mutateAsync} />
+          <NoteForm onCancel={closeModal} onCreated={onCreated} />
         </Modal>
       )}
     </main>

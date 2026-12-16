@@ -1,9 +1,11 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { createNote } from "../../lib/api";
 import { ErrorMessage, Field, Form, Formik } from "formik";
 import * as yup from "yup";
 import { noteTags, type NewNote } from "../../types/note";
 import css from "./NoteForm.module.css";
 interface NoteFormProps {
-  onSubmit: (note: NewNote) => Promise<unknown>;
+  onCreated: () => void;
   onCancel: () => void;
 }
 const schema = yup.object({
@@ -11,7 +13,16 @@ const schema = yup.object({
   content: yup.string().max(500),
   tag: yup.string().oneOf(noteTags).required(),
 });
-export default function NoteForm({ onSubmit, onCancel }: NoteFormProps) {
+export default function NoteForm({ onCreated, onCancel }: NoteFormProps) {
+  const client = useQueryClient();
+  const creation = useMutation({
+    mutationKey: ["create-note"],
+    mutationFn: createNote,
+    onSuccess: () => {
+      onCreated();
+      return client.invalidateQueries({ queryKey: ["notes"] });
+    },
+  });
   return (
     <Formik<NewNote>
       initialValues={{ title: "", content: "", tag: "Todo" }}
@@ -19,7 +30,7 @@ export default function NoteForm({ onSubmit, onCancel }: NoteFormProps) {
       onSubmit={async (values, { setStatus }) => {
         setStatus(undefined);
         try {
-          await onSubmit({ ...values, title: values.title.trim() });
+          await creation.mutateAsync({ ...values, title: values.title.trim() });
         } catch {
           setStatus("Unable to create the note. Please retry.");
         }

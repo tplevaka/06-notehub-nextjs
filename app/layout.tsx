@@ -12,10 +12,12 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <Header />
-        <TanStackProvider>{children}</TanStackProvider>
-        <div id="modal-root" />
-        <Footer />
+        <TanStackProvider>
+          <Header />
+          {children}
+          <div id="modal-root" />
+          <Footer />
+        </TanStackProvider>
       </body>
     </html>
   );
