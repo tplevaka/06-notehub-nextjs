@@ -1,0 +1,28 @@
+.app {
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+  color: #182130;
+}
+.toolbar {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #dce3ee;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+}
+.toolbar h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+.toolbar > button {
+  margin-left: auto;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #244dc6;
+  color: white;
+  padding: 0.65rem 0.9rem;
+  cursor: pointer;
+}

@@ -1,0 +1,15 @@
+.header,
+.header nav {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+.header {
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  background: #193573;
+}
+.header a {
+  color: white;
+  font-weight: 600;
+}

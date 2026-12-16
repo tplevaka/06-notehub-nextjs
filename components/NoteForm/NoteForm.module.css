@@ -1,0 +1,33 @@
+.form {
+  display: grid;
+  gap: 0.5rem;
+}
+.form h2 {
+  margin: 0 0 0.5rem;
+}
+.form input,
+.form textarea,
+.form select {
+  border: 1px solid #97a5bb;
+  border-radius: 0.35rem;
+  padding: 0.55rem;
+}
+.error {
+  color: #8b2424;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.actions button {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #52638a;
+  border-radius: 0.4rem;
+  cursor: pointer;
+}
+.actions button[type="submit"] {
+  background: #244dc6;
+  color: white;
+}
